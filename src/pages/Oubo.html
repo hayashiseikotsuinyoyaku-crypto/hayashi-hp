@@ -60,12 +60,9 @@ summary::marker{color:#17594F}
 <div style="flex: 1 1 240px; min-width: 0"><label class="of-lb" for="of-name">お名前<span class="of-rq">必ず</span></label><input class="of-in" id="of-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="例：山田 花子"></div>
 <div style="flex: 1 1 240px; min-width: 0"><label class="of-lb" for="of-kana">ふりがな<span class="of-op">なくても大丈夫</span></label><input class="of-in" id="of-kana" name="kana" type="text" maxlength="40" placeholder="例：やまだ はなこ"></div>
 </div>
-<div><p class="of-lb" style="margin: 0 0 4px">ご連絡先<span class="of-rq">どちらか1つ</span></p>
-<p style="margin: 0 0 10px; font-size: 14px; color: #3A4B47">電話番号かメールアドレスの どちらかを入れてください。両方でも大丈夫です。</p>
-<div style="display: flex; flex-wrap: wrap; gap: 16px">
-<div style="flex: 1 1 240px; min-width: 0"><label class="of-lb" for="of-tel" style="font-weight: 500">電話番号</label><input class="of-in" id="of-tel" name="tel" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="例：090-1234-5678"></div>
-<div style="flex: 1 1 240px; min-width: 0"><label class="of-lb" for="of-mail" style="font-weight: 500">メールアドレス</label><input class="of-in" id="of-mail" name="mail" type="email" maxlength="120" autocomplete="email" placeholder="例：hanako@example.jp"></div>
-</div></div>
+<div><label class="of-lb" for="of-tel">携帯電話の番号<span class="of-rq">必ず</span></label>
+<p style="margin: 0 0 10px; font-size: 14px; color: #3A4B47">ご連絡は この番号に お電話かSMSでします。</p>
+<input class="of-in" id="of-tel" name="tel" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="例：090-1234-5678"></div>
 <div><label class="of-lb" for="of-msg"><span id="of-msg-l">ひとこと</span><span class="of-op" id="of-msg-o">なくても大丈夫</span></label>
 <textarea class="of-in" id="of-msg" name="msg" rows="4" maxlength="600" placeholder="聞いてみたいこと・伝えておきたいことがあれば書いてください"></textarea></div>
 <div class="of-hp" aria-hidden="true"><label>この欄には何も入れないでください<input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
@@ -98,15 +95,15 @@ summary::marker{color:#17594F}
   function bad(m,el){er.textContent=m;er.hidden=false;if(el&&el.focus)el.focus();er.scrollIntoView({block:'center'})}
   f.addEventListener('submit',function(e){e.preventDefault();er.hidden=true;
     var k=kind(),days=[];[1,2,3].forEach(function(i){var d=f['d'+i].value;if(d)days.push({d:d,z:f['z'+i].value})});
-    var tel=f.tel.value.trim(),mail=f.mail.value.trim(),name=f.name.value.trim(),msg=f.msg.value.trim();
+    var tel=f.tel.value.trim(),name=f.name.value.trim(),msg=f.msg.value.trim();
     if(!f.qual.value)return bad('資格を選んでください。',f.qual);
     if(k!=='質問'&&!days.length)return bad('希望の日を 1つ以上選んでください。',f.d1);
     if(!name)return bad('お名前を入れてください。',f.name);
-    if(!tel&&!mail)return bad('電話番号かメールアドレスの どちらかを入れてください。',f.tel);
+    if(!tel)return bad('携帯電話の番号を入れてください。',f.tel);if(!/^0[789]0\d{8}$/.test(tel.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/\D/g,'')))return bad('携帯電話の番号（090・080・070 から始まる11けた）を入れてください。',f.tel);
     if(k==='質問'&&!msg)return bad('質問の内容を書いてください。',f.msg);
     if(!f.agree.checked)return bad('個人情報の取り扱いに同意のチェックを入れてください。',f.agree);
     go.disabled=true;go.textContent='送っています…';
-    var body={op:'saiyo',kind:k,qual:f.qual.value,days:days,name:name,kana:f.kana.value.trim(),tel:tel,mail:mail,msg:msg,agree:true,web:f.web.value,ms:Date.now()-t0};
+    var body={op:'saiyo',kind:k,qual:f.qual.value,days:days,name:name,kana:f.kana.value.trim(),tel:tel,msg:msg,agree:true,web:f.web.value,ms:Date.now()-t0};
     fetch(TO,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){
       if(r&&r.ok){f.hidden=true;var d=document.getElementById('of-done');d.hidden=false;d.focus();d.scrollIntoView({block:'start'})}
       else{go.disabled=false;go.textContent='この内容で送る';bad((r&&r.error)||'送れませんでした。もう一度お試しください。')}
