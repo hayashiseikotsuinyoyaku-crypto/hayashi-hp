@@ -486,8 +486,14 @@ def redirect(path, target, script=''):
     open(os.path.join(OUT, path, 'index.html'), 'w', encoding='utf-8').write(page % (SITE, BASE + target, to, script, to))
 
 
+# 12/3（代表 12/3「はい」）：Googleビジネスプロフィールの「ウェブサイト」が /hari/ に戻されるので、/hari/ に来た人を新しいトップへ送るときに目印を付ける。
+#   Google から来た人（参照元が google）と、参照元が空の人（Googleマップのアプリは参照元を出さない）だけ。もう目印が付いているときは そのまま運ぶ。
+#   ※古い /hari/ を検索結果から押した人もここに入る（Google が新しいアドレスに覚え直すまで）。院ごとには分けられない
+_GBP = ('<script>(function(){var q=location.search,r=document.referrer||"";'
+        'if(/[?&]utm_/.test(q)){location.replace("../"+q);return}'
+        'if(!r||/(^|\\.)google\\./.test(r.split("/")[2]||""))location.replace("../?utm_source=google&utm_medium=organic&utm_campaign=gbp_hari")})()</script>')
 for _p, _t in OLD.items():
-    redirect(_p, _t)
+    redirect(_p, _t, _GBP if _p == 'hari' else '')
 _m = ','.join('"%s":"%s"' % kv for kv in SYM.items())
 redirect('hari/symptoms', '#symptom',
          '<script>var m={%s},n=new URLSearchParams(location.search).get("no");if(m[n])location.replace("../../"+m[n])</script>' % _m)
