@@ -12,10 +12,16 @@ SITE = 'はやしハリきゅう整骨院 江別本院'
 PREVIEW = os.environ.get('PREVIEW') == '1'  # 仮公開中は検索に出さない
 # Googleアナリティクス（GA4）の測定ID（G-XXXXXXX）。空なら入れない。仮公開中は入れない（テストの閲覧で数字が汚れないように）
 GA_ID = os.environ.get('GA_ID', '').strip()
+# 12/4（代表「新患の問い合わせがどこから来たか 調べられる？」）：電話・LINE・WEB予約・地図 のボタンが押された回数を数える（見た目は何も変えない）。
+# アナリティクスの「イベント」に tap_tel／tap_line／tap_yoyaku／tap_map として出る。どのページの・どのボタン（文字）かも一緒に残る。個人の情報は送らない
+GA_TAPS = ('<script>document.addEventListener("click",function(e){try{var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;var h=a.getAttribute("href")||"",n="";'
+           'if(/^tel:/.test(h))n="tap_tel";else if(/lin\\.ee|line\\.me/.test(h))n="tap_line";else if(/github\\.io\\/app\\/p\\.html/.test(h))n="tap_yoyaku";else if(/google\\.[a-z.]+\\/maps/.test(h))n="tap_map";'
+           'if(!n)return;gtag("event",n,{link_text:(a.textContent||"").replace(/\\s+/g," ").trim().slice(0,30),transport_type:"beacon"})}catch(x){}},true)</script>\n')
 def ga_tag():
     if not GA_ID or PREVIEW or not re.match(r'^G-[A-Z0-9]+$', GA_ID): return ''
     return ('<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>\n'
-            '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","%s")</script>\n') % (GA_ID, GA_ID)
+            '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","%s")</script>\n'
+            + GA_TAPS) % (GA_ID, GA_ID)
 import urllib.parse, urllib.request, json as _gj
 # Googleの口コミ（★と件数）：予約システムの ?p=reviews から毎日読む（院のアカウントの「口コミ取り込み」が毎朝送っている）。読めないときは書いてある数字のまま
 REVIEWS_URL = os.environ.get('REVIEWS_URL', '').strip()
