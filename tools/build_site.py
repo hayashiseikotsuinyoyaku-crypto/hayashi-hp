@@ -242,13 +242,23 @@ def clinic_ld():
          'openingHoursSpecification': oh, 'medicalSpecialty': 'Musculoskeletal',
          'amenityFeature': [{'@type': 'LocationFeatureSpecification', 'name': '無料駐車場', 'value': True}],
          'parentOrganization': {'@type': 'Organization', 'name': '株式会社ぴっかぴか'},
+         # 12/10：場所（緯度・経度）・地図・外のページ（Googleマップ・エキテン・公式LINE）・支払い方法・創業者。どれも HP と各ページに出ている事実だけ
+         'geo': {'@type': 'GeoCoordinates', 'latitude': 43.108106, 'longitude': 141.538887},
+         'hasMap': 'https://maps.google.com/maps?cid=17550907965678091293',
+         'sameAs': ['https://maps.google.com/maps?cid=17550907965678091293', 'https://www.ekiten.jp/shop_1772184/', 'https://lin.ee/aRHpprR'],
+         'paymentAccepted': '現金、クレジットカード、PayPay、イオンペイ', 'currenciesAccepted': 'JPY',
+         'founder': {'@type': 'Person', 'name': '林 紀博'},
          # 11/11：Google・AI に「いつから・どこで・だれが・何を」を事実で伝える（代表 11/11：AIの検索からも信頼される院に）
          'foundingDate': '1978-08-18', 'areaServed': [{'@type': 'City', 'name': '江別市'}, {'@type': 'City', 'name': '札幌市'}],
          'availableService': [{'@type': 'MedicalTherapy', 'name': n} for n in ['骨ぴか整体（骨格矯正）', '鍼（はり）・灸', '交通事故（自賠責保険）のケガの施術', 'ハイボルト療法', 'ショックマスター（衝撃波）', '筋肉矯正', 'ピークパフォーマンスストレッチ（PPS）']],
          'employee': [{'@type': 'Person', 'name': '林 恒博', 'jobTitle': '総括院長', 'url': BASE + 'Staff.html',
                        'description': '男子新体操の選手としてケガと復帰を経験し、全日本選手権大会で優勝三連覇。その経験と運動学・解剖学・スポーツ心理学をもとに、骨格施術と姿勢指導を行う。',
                        'award': '男子新体操 全日本選手権大会 優勝三連覇', 'knowsAbout': ['骨格矯正', '鍼灸', '交通事故（自賠責保険）のケガ', 'スポーツのケガと復帰', 'スポーツ心理学', '姿勢指導'],
-                       'hasCredential': [{'@type': 'EducationalOccupationalCredential', 'credentialCategory': '国家資格', 'name': n} for n in ['柔道整復師', 'はり師', 'きゅう師']]}]}
+                       'hasCredential': [{'@type': 'EducationalOccupationalCredential', 'credentialCategory': '国家資格', 'name': n} for n in ['柔道整復師', 'はり師', 'きゅう師']]}] + [
+                      # 12/10：ほかの施術スタッフの名前・肩書き・国家資格（スタッフ紹介ページと同じ。人が変わったら ここも直す）
+                      {'@type': 'Person', 'name': nm, 'jobTitle': jt, 'url': BASE + 'Staff.html',
+                       'hasCredential': [{'@type': 'EducationalOccupationalCredential', 'credentialCategory': '国家資格', 'name': n} for n in cr]}
+                      for nm, jt, cr in [('梯 秀輔', '会社マネージャー・院長', ['柔道整復師']), ('木下 順平', '施術スタッフ', ['はり師', 'きゅう師']), ('髙佐 希星', '施術スタッフ', ['柔道整復師'])]]}
     return '<script type="application/ld+json">' + _json.dumps(d, ensure_ascii=False) + '</script>\n'
 def _txt(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', h))).strip()
 # 2026-11-23：写真を軽い形式（webp）で出す。見た目は同じ・スマホで開くのが速くなる。
