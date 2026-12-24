@@ -141,7 +141,7 @@ RELATED = {
     'Sango.html': ['BlogPost28.html', 'BlogPost7.html', 'BlogPost9.html'],
     'Karada.html': ['BlogPost25.html', 'BlogPost7.html', 'BlogPost9.html'],
     'Kotsupika.html': ['BlogPost29.html', 'BlogPost9.html', 'BlogPost7.html'],
-    'Jiko.html': ['BlogPost30.html', 'BlogPost6.html', 'BlogPost11.html', 'BlogPost12.html', 'BlogPost24.html', 'BlogPost14.html', 'BlogPost15.html',
+    'Jiko.html': ['BlogPost31.html', 'BlogPost30.html', 'BlogPost6.html', 'BlogPost11.html', 'BlogPost12.html', 'BlogPost24.html', 'BlogPost14.html', 'BlogPost15.html',
                   'BlogPost16.html', 'BlogPost18.html', 'BlogPost19.html', 'BlogPost21.html'],
 }
 
