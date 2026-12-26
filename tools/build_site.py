@@ -60,7 +60,8 @@ for _f in sorted(os.listdir(SRC)):
     if re.match(r'BlogPost\d*\.html$', _f):
         _s = open(os.path.join(SRC, _f), encoding='utf-8').read()
         _m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', _s); _t = re.search(r'<title>(.*?)</title>', _s, re.S)
-        if _m and _t and _m.group(1) <= TODAY:
+        _u = re.search(r'<meta name="hp-until" content="(\d{4}-\d{2}-\d{2})"', _s)
+        if _m and _t and _m.group(1) <= TODAY and not (_u and _u.group(1) < TODAY):
             NEWS.append({'date': _m.group(1), 'cat': 'ブログ', 'title': 'ブログ：' + html.unescape(_t.group(1)).split('｜')[0].strip(), 'body': [], 'link': [_f, 'この記事を読む'], 'blog': True})
 NEWS.sort(key=lambda n: (n['date'], 0 if n.get('blog') else 1), reverse=True)
 _E = html.escape
@@ -112,6 +113,10 @@ for f in pages:
         m = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', rd(f))
         post_date[f] = m.group(1) if m else '0000-00-00'
 hidden = {f for f, d in post_date.items() if d > TODAY}
+# 2026-12-26：<meta name="hp-until" content="YYYY-MM-DD"> がある記事は その日を過ぎたら出さない（新年のごあいさつ＝1月だけ）
+def _until(f):
+    m = re.search(r'<meta name="hp-until" content="(\d{4}-\d{2}-\d{2})"', rd(f)); return m.group(1) if m else ''
+hidden |= {f for f in post_date if _until(f) and _until(f) < TODAY}
 
 # ブログの入口：トップの「新着ブログ」・症状のページの「関連するブログ」（その日に出ている記事だけ・新しい順）
 CARDS = {}
